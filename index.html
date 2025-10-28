@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI HD Live Pro</title>
+    
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="manifest.json">
+    <!-- Theme color for browser UI -->
+    <meta name="theme-color" content="#34495e"/>
+    
+    <!-- iOS specific meta tags for PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AI HD Live Pro">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://esm.sh/@google/genai@^0.14.0",
+          "jspdf": "https://esm.sh/jspdf@2.5.1"
+        }
+      }
+    </script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-title-container">
+            <img src="icon-512.png" alt="Logo del Proyecto" class="app-logo">
+            <h1>AI HD Live Pro</h1>
+            <button id="install-pwa-button" class="button install-button hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Instalar App
+            </button>
+        </div>
+        <p>Optimizador de imágenes de ultrasonido 3D con AI</p>
+    </header>
+
+    <div id="app">
+        <main>
+            <div id="main-content" class="main-content">
+                <div class="controls">
+                    <div class="left-controls">
+                        <div class="control-buttons-group">
+                            <button id="capture-image-button" class="button primary-upload-button">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                Capturar<br>Imagen
+                            </button>
+                            <button id="new-patient-button" class="button primary-upload-button">
+                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                                Nuevo<br>Paciente
+                            </button>
+                        </div>
+                        <div class="patient-info-group">
+                            <input type="text" id="patient-name" placeholder="Nombre del Paciente" aria-label="Nombre del Paciente">
+                            <input type="text" id="patient-age" placeholder="Edad" aria-label="Edad del Paciente">
+                            <input type="text" id="current-date" placeholder="Fecha" aria-label="Fecha Actual" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="thumbnail-gallery thumbnail-gallery--horizontal">
+                    <div class="gallery-content">
+                        <h2>INPUT</h2>
+                        <input type="file" id="image-upload" accept="image/*" multiple hidden>
+                        <label for="image-upload" id="upload-button" class="button primary-upload-button" role="button" tabindex="0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            Cargar<br><small>Imágenes</small>
+                        </label>
+                        <div id="thumbnail-sidebar" class="thumbnail-list">
+                            <!-- Thumbnails will be generated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="image-container">
+                    <div class="image-box" id="original-box">
+                        <h2>Activa</h2>
+                        <img id="original-image" alt="Imagen de ultrasonido original seleccionada">
+                        <div class="placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            <span>Cargue una o más imágenes para comenzar</span>
+                        </div>
+                    </div>
+    
+                    <div class="image-box" id="result-box">
+                        <h2>Mejorada</h2>
+                        <img id="result-image" alt="Imagen de ultrasonido mejorada">
+                        <div class="placeholder">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            <span>Clic para guardar en la galería derecha</span>
+                        </div>
+                        <div id="loader" class="loader-overlay" hidden>
+                            <div class="spinner"></div>
+                            <p>Procesando...</p>
+                        </div>
+                    </div>
+                </div>
+    
+                <div id="filter-buttons" class="filter-controls">
+                    <button class="button filter-button" data-prompt="improve" disabled>Mejorar imágenes</button>
+                    <button class="button filter-button" data-prompt="expert-pro" disabled>EXPERT PRO</button>
+                </div>
+
+                <div class="thumbnail-gallery thumbnail-gallery--horizontal">
+                    <div class="gallery-content">
+                        <h2>OUTPUT</h2>
+                        <input type="file" id="output-upload" accept="image/*" multiple hidden>
+                        <label for="output-upload" id="upload-output-button" class="button primary-upload-button" role="button" tabindex="0">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                            Cargar<br>Salida
+                        </label>
+                        <div id="saved-thumbnail-sidebar" class="thumbnail-list">
+                           <!-- Saved thumbnails will be generated here -->
+                       </div>
+                    </div>
+                </div>
+
+                <div id="output-actions" class="output-actions">
+                    <h3>Acciones de Salida</h3>
+                    <div class="action-buttons-container">
+                        <button id="save-button" class="button action-button" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            Guardar Imágenes
+                        </button>
+                        <button id="print-button" class="button action-button" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            Imprimir
+                        </button>
+                        <button id="share-button" class="button action-button" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            Compartir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div id="print-modal" class="modal-overlay" hidden>
+        <div class="modal-content">
+            <button id="close-modal-button" class="close-modal-button" aria-label="Cerrar ventana">&times;</button>
+            <h2>Opciones de Impresión</h2>
+            <div class="modal-options">
+                <button id="print-option-1" class="button modal-option-button">
+                    <svg width="40" height="40" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="12" height="11" stroke="currentColor" stroke-width="2"/><rect x="16" y="2" width="12" height="11" stroke="currentColor" stroke-width="2"/><rect x="2" y="14.5" width="12" height="11" stroke="currentColor" stroke-width="2"/><rect x="16" y="14.5" width="12" height="11" stroke="currentColor" stroke-width="2"/><rect x="2" y="27" width="12" height="11" stroke="currentColor" stroke-width="2"/><rect x="16" y="27" width="12" height="11" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>2X3</span>
+                </button>
+                <button id="print-option-2" class="button modal-option-button">
+                    <svg width="40" height="40" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="26" height="16" stroke="currentColor" stroke-width="2"/><rect x="2" y="20" width="12" height="9" stroke="currentColor" stroke-width="2"/><rect x="16" y="20" width="12" height="9" stroke="currentColor" stroke-width="2"/><rect x="2" y="30" width="12" height="9" stroke="currentColor" stroke-width="2"/><rect x="16" y="30" width="12" height="9" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>1 + (2x2)</span>
+                </button>
+                <button id="print-option-3" class="button modal-option-button">
+                    <svg width="40" height="40" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="12" height="17" stroke="currentColor" stroke-width="2"/><rect x="16" y="2" width="12" height="17" stroke="currentColor" stroke-width="2"/><rect x="2" y="21" width="12" height="17" stroke="currentColor" stroke-width="2"/><rect x="16" y="21" width="12" height="17" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>2x2</span>
+                </button>
+                <button id="print-option-4" class="button modal-option-button">
+                    <svg width="40" height="40" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="26" height="11" stroke="currentColor" stroke-width="2"/><rect x="2" y="14.5" width="26" height="11" stroke="currentColor" stroke-width="2"/><rect x="2" y="27" width="26" height="11" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>1+1+1</span>
+                </button>
+                <button id="print-option-5" class="button modal-option-button">
+                    <svg width="40" height="40" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="26" height="17" stroke="currentColor" stroke-width="2"/><rect x="2" y="21" width="26" height="17" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>1+1</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal-overlay" hidden>
+        <div class="modal-content settings-modal-content">
+            <button id="close-settings-button" class="close-modal-button" aria-label="Cerrar ventana">&times;</button>
+            <div class="modal-title-container">
+                <img src="icon-192.png" alt="Icono de configuración" class="modal-title-icon">
+                <h2>Configuración de Reporte</h2>
+            </div>
+            <div class="settings-form">
+                <h3 class="settings-subtitle">Encabezado</h3>
+                <div class="settings-form-header">
+                    <div class="header-inputs-container">
+                        <label id="logo-uploader" for="logo-upload" class="logo-uploader" aria-label="Haga clic para subir un logo">
+                             <img id="logo-preview" src="" alt="Previsualización del logo">
+                             <div id="logo-placeholder" class="logo-placeholder">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                <span>Subir Logo</span>
+                            </div>
+                        </label>
+                        <input type="file" id="logo-upload" accept="image/*" hidden>
+                    </div>
+                    <div class="header-inputs-container">
+                        <input type="text" id="doctor-name" placeholder="Nombre del Doctor" aria-label="Nombre del Doctor">
+                        <input type="text" id="doctor-subtitle" placeholder="Subtítulo / Especialidad" aria-label="Subtítulo o Especialidad del Doctor">
+                        <input type="text" id="doctor-extra" placeholder="Dato Adicional (Ej. Cédula Prof.)" aria-label="Dato Adicional del Doctor">
+                    </div>
+                </div>
+                
+                <h3 class="settings-subtitle">Pie de Página</h3>
+                <input type="text" id="footer-address" placeholder="Dirección" aria-label="Dirección del pie de página">
+                <input type="text" id="footer-phone" placeholder="Teléfono" aria-label="Teléfono del pie de página">
+                
+                <button id="save-settings-button" class="button">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="report-modal" class="modal-overlay" hidden>
+        <div class="modal-content report-modal-content">
+            <button id="close-report-button" class="close-modal-button" aria-label="Cerrar ventana">&times;</button>
+            <h2>Informe de Diagnóstico Experto</h2>
+            <div id="report-content" class="report-text-area"></div>
+            <div class="report-modal-actions">
+                <button id="create-report-pdf-button" class="button">Crear PDF</button>
+                <button id="copy-report-button" class="button">Copiar Texto</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="index.js"></script>
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(registration => {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+    <footer class="app-footer">
+        <div class="developer-info">
+            <img src="IIMIcon.png" alt="Developer Logo" class="developer-logo">
+            <div class="developer-text">
+                <span class="developed-by">Desarrollado por:</span>
+                <span class="developer-name">INGENIERIA EN IMAGEN MEDICA</span>
+            </div>
+        </div>
+        <button id="settings-button" class="settings-button" aria-label="Configuración">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+    </footer>
+</body>
+</html>
